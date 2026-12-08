@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Театральный курс — Образовательный спецпроект</title>
+  <meta name="description" content="Некоммерческий учебный культурно-образовательный проект о театральном спектакле.">
+
+  <!-- Кириллические шрифты (PT Serif для журнальной антиквы, Inter для интерфейса) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Строго относительные пути для GitHub Pages -->
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+  <!-- =========================================================
+       А. ВХОДНАЯ ПЛАШКА 18+ (появляется при первом визите)
+       ========================================================= -->
+  <div id="age-gate" class="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-gate-title" hidden>
+    <div class="age-gate__backdrop"></div>
+    <div class="age-gate__card">
+      <!-- Состояние 1: Основное предупреждение -->
+      <div id="age-gate-step-main" class="age-gate__step">
+        <div class="age-gate__badge" id="age-gate-badge">18+</div>
+        <h2 class="age-gate__title" id="age-gate-title"></h2>
+        <p class="age-gate__text" id="age-gate-text"></p>
+        <div class="age-gate__actions">
+          <button type="button" class="btn btn--primary" id="age-btn-yes"></button>
+          <button type="button" class="btn btn--ghost" id="age-btn-no"></button>
+        </div>
+      </div>
+
+      <!-- Состояние 2: Шуточная заглушка при нажатии «Нет» -->
+      <div id="age-gate-step-denied" class="age-gate__step" hidden>
+        <div class="age-gate__badge age-gate__badge--muted">0+</div>
+        <h2 class="age-gate__title" id="age-denied-title"></h2>
+        <p class="age-gate__text" id="age-denied-text"></p>
+        <div class="age-gate__actions">
+          <button type="button" class="btn btn--primary" id="age-btn-reconsider"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Б. ПОСТОЯННАЯ ШАПКА КУРСА (HERO)
+       ========================================================= -->
+  <header class="hero" id="course-hero">
+    <div class="hero__bg" aria-hidden="true">
+      <img id="hero-bg-img" class="hero__bg-img" src="" alt="" decoding="async">
+      <div class="hero__overlay"></div>
+    </div>
+
+    <div class="container hero__content">
+      <span class="hero__label" id="hero-category"></span>
+      <h1 class="hero__title" id="hero-title"></h1>
+      <p class="hero__meta" id="hero-count"></p>
+      <p class="hero__annotation" id="hero-annotation"></p>
+
+      <div class="hero__authors" id="hero-authors-block">
+        <span class="hero__authors-label" id="hero-authors-label">Авторы</span>
+        <span class="hero__authors-list" id="hero-authors-list"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       НАВИГАЦИОННЫЕ ПЛАШКИ-ВКЛАДКИ (всегда видны под шапкой)
+       ========================================================= -->
+  <nav class="tabs-bar" aria-label="Разделы курса">
+    <div class="container tabs-bar__inner" role="tablist" id="tabs-list">
+      <button type="button" class="tab-pill is-active" role="tab" aria-selected="true" aria-controls="panel-performance" data-tab="performance" id="tab-performance">
+        Запись спектакля
+      </button>
+      <button type="button" class="tab-pill" role="tab" aria-selected="false" aria-controls="panel-podcast" data-tab="podcast" id="tab-podcast">
+        Подкаст
+      </button>
+      <button type="button" class="tab-pill" role="tab" aria-selected="false" aria-controls="panel-interactive" data-tab="interactive" id="tab-interactive">
+        Интерактив
+      </button>
+      <button type="button" class="tab-pill" role="tab" aria-selected="false" aria-controls="panel-materials" data-tab="materials" id="tab-materials">
+        Доп. материалы
+      </button>
+      <button type="button" class="tab-pill" role="tab" aria-selected="false" aria-controls="panel-bibliography" data-tab="bibliography" id="tab-bibliography">
+        Библиография
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       В. СОДЕРЖИМОЕ ВКЛАДОК (одновременно видна только одна)
+       ========================================================= -->
+  <main class="main-content">
+
+    <!-- 1. ВКЛАДКА: ЗАПИСЬ СПЕКТАКЛЯ (активна по умолчанию) -->
+    <section id="panel-performance" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-performance">
+      <div class="dark-stage">
+        <div class="container container--wide">
+          <div class="video-frame" id="performance-player-wrap">
+            <!-- iframe вставляется из js/app.js на основе js/data.js -->
+          </div>
+        </div>
+      </div>
+
+      <div class="editorial-section">
+        <div class="container container--narrow" id="performance-info">
+          <!-- Справка о постановке и примечания -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ВКЛАДКА: ПОДКАСТ (в стиле «Аудиолекций» Arzamas) -->
+    <section id="panel-podcast" class="tab-panel" role="tabpanel" aria-labelledby="tab-podcast" hidden>
+      <!-- Верхняя тёмная театральная зона: плеер + метаданные -->
+      <div class="dark-stage podcast-stage">
+        <div class="container podcast-stage__container">
+
+          <div class="podcast-carousel">
+            <!-- Стрелка «Предыдущий выпуск» -->
+            <button type="button" class="podcast-nav podcast-nav--prev" id="podcast-prev" aria-label="Предыдущий выпуск">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+
+            <!-- Медиаплеер 16:9 -->
+            <div class="podcast-player" id="podcast-player">
+              <div class="podcast-player__stage">
+                <!-- Подложка-обложка (для mp3 и fallback для mp4) -->
+                <img id="podcast-cover" class="podcast-player__cover" src="" alt="">
+                <!-- Элемент видео (используется для .mp4) -->
+                <video id="podcast-video" class="podcast-player__video" playsinline preload="metadata" hidden></video>
+                <!-- Скрытый элемент аудио (используется для .mp3) -->
+                <audio id="podcast-audio" preload="metadata"></audio>
+
+                <div class="podcast-player__scrim" aria-hidden="true"></div>
+
+                <!-- Плашка-уведомление, если медиафайл ещё не загружен -->
+                <div id="podcast-notice" class="podcast-player__notice" role="status" hidden></div>
+
+                <!-- Крупная круглая кнопка Play / Pause по центру -->
+                <button type="button" class="podcast-player__play-btn" id="podcast-play-btn" aria-label="Воспроизвести">
+                  <svg class="icon-play" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                  <svg class="icon-pause" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                    <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                    <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                  </svg>
+                </button>
+
+                <!-- Нижняя панель прогресса -->
+                <div class="podcast-player__controls">
+                  <span class="podcast-player__time" id="podcast-time-current">0:00</span>
+                  <div class="podcast-player__seek-wrap">
+                    <input
+                      type="range"
+                      id="podcast-seek"
+                      class="podcast-player__seek"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value="0"
+                      aria-label="Перемотка выпуска"
+                    >
+                  </div>
+                  <span class="podcast-player__time" id="podcast-time-total">0:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Стрелка «Следующий выпуск» -->
+            <button type="button" class="podcast-nav podcast-nav--next" id="podcast-next" aria-label="Следующий выпуск">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Индикатор-переключатель частей (удобен на мобильных) -->
+          <div class="podcast-dots" id="podcast-dots" role="tablist" aria-label="Выбор выпуска подкаста"></div>
+
+          <!-- Мета-блок под плеером -->
+          <div class="podcast-meta">
+            <div class="podcast-meta__top">
+              <div class="podcast-meta__left">
+                <span class="podcast-meta__counter" id="podcast-counter">1/1</span>
+                <span class="podcast-meta__sep" aria-hidden="true">|</span>
+                <span class="podcast-meta__speaker" id="podcast-speaker"></span>
+              </div>
+              <div class="podcast-meta__right">
+                <svg class="podcast-meta__clock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span id="podcast-duration-label"></span>
+              </div>
+            </div>
+
+            <h2 class="podcast-meta__title" id="podcast-title"></h2>
+            <p class="podcast-meta__desc" id="podcast-desc"></p>
+
+            <!-- Блок «Поделиться» -->
+            <div class="podcast-share">
+              <span class="podcast-share__label">Поделиться:</span>
+              <div class="podcast-share__buttons">
+                <button type="button" class="share-btn" id="share-copy-btn" title="Скопировать ссылку на выпуск">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                  </svg>
+                  <span>Скопировать ссылку</span>
+                </button>
+                <a class="share-icon-btn" id="share-tg" href="#" target="_blank" rel="noopener noreferrer" aria-label="Поделиться в Telegram" title="Telegram">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M21.9 4.2a1.2 1.2 0 0 0-1.3-.2L2.6 11a1.1 1.1 0 0 0 .1 2.1l4.4 1.4 1.7 5.2a1 1 0 0 0 1.7.4l2.5-2.5 4.4 3.2a1.2 1.2 0 0 0 1.9-.7l3-14.6a1.2 1.2 0 0 0-.4-1.3ZM9.6 15.2l-.6 2.9-.9-2.8 9.2-6.8-7.7 6.7Z"/>
+                  </svg>
+                </a>
+                <a class="share-icon-btn" id="share-vk" href="#" target="_blank" rel="noopener noreferrer" aria-label="Поделиться во ВКонтакте" title="ВКонтакте">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M13.2 17.5c-5.9 0-9.3-4-9.4-10.7h3c.1 4.9 2.2 7 3.9 7.4V6.8h2.8V11c1.7-.2 3.4-2.1 4-4.2h2.8c-.5 2.6-2.4 4.5-3.8 5.3 1.4.7 3.6 2.3 4.4 5.4h-3.1c-.7-2.1-2.3-3.7-4.3-3.9v3.9h-.3Z"/>
+                  </svg>
+                </a>
+                <a class="share-icon-btn" id="share-wa" href="#" target="_blank" rel="noopener noreferrer" aria-label="Поделиться в WhatsApp" title="WhatsApp">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.3 4.8 4.9-1.3A9.9 9.9 0 1 0 12.04 2Zm5.8 14c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.5-.2-1-.3-1.8-.7-3.1-1.3-5.1-4.5-5.3-4.7-.1-.2-1.3-1.7-1.3-3.2s.8-2.3 1.1-2.6c.3-.3.6-.4.9-.4h.6c.2 0 .5-.1.7.6.3.7.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.4-.3.6l-.4.5c-.2.2-.3.4-.1.7.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.1.5.1.7-.1.2-.2.8-1 1-1.3.2-.3.4-.3.7-.2.3.1 1.9.9 2.2 1.1.3.2.6.3.6.4.1.2.1.9-.1 1.6Z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Текстовая расшифровка текущей части подкаста -->
+      <div class="editorial-section">
+        <div class="container container--narrow">
+          <div class="transcript-header">
+            <span class="section-kicker">Расшифровка выпуска</span>
+            <h3 class="transcript-header__title" id="transcript-heading"></h3>
+          </div>
+          <article class="transcript-body" id="podcast-transcript">
+            <!-- Генерируется динамически из js/data.js -->
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ВКЛАДКА: ИНТЕРАКТИВ (квиз в стиле Arzamas) -->
+    <section id="panel-interactive" class="tab-panel" role="tabpanel" aria-labelledby="tab-interactive" hidden>
+      <div class="editorial-section">
+        <div class="container container--narrow">
+          <div class="section-intro" id="quiz-intro"></div>
+          <div class="quiz-box" id="quiz-container">
+            <!-- Рендерится из js/app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ВКЛАДКА: ДОП. МАТЕРИАЛЫ -->
+    <section id="panel-materials" class="tab-panel" role="tabpanel" aria-labelledby="tab-materials" hidden>
+      <div class="editorial-section">
+        <div class="container">
+          <div class="section-intro" id="materials-intro"></div>
+          <div class="materials-filters" id="materials-filters" hidden></div>
+          <div class="materials-grid" id="materials-grid">
+            <!-- Карточки рендерятся из js/app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ВКЛАДКА: БИБЛИОГРАФИЯ -->
+    <section id="panel-bibliography" class="tab-panel" role="tabpanel" aria-labelledby="tab-bibliography" hidden>
+      <div class="editorial-section">
+        <div class="container container--narrow">
+          <div class="section-intro" id="bibliography-intro"></div>
+          <div class="bibliography-list" id="bibliography-container">
+            <!-- Разделы литературы рендерятся из js/app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Футер -->
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__text" id="footer-text"></p>
+      <button type="button" class="site-footer__reset" id="reset-age-gate-btn">Показать дисклеймер 18+</button>
+    </div>
+  </footer>
+
+  <!-- Всплывающий тост (например, «Ссылка скопирована») -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Данные контента подключаются ПЕРЕД логикой приложения -->
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
