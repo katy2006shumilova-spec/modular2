@@ -871,130 +871,97 @@
       `;
     }
 
-    renderQuizStep();
-  }
+function renderQuizStep() {
+if (state.quizAnswered) return;
 
-  function renderQuizStep() {
-    const container = document.getElementById('quiz-container');
-    if (!container) return;
+    const btn = event.target.closest('.quiz-option[data-option-index]');
+    if (!btn) return;
 
-    const quiz = DATA.quiz || {};
-    const questions = Array.isArray(quiz.questions) ? quiz.questions : [];
+    state.quizAnswered = true;
 
-    if (questions.length === 0) {
-      container.innerHTML = '<div class="empty-state">Вопросы теста пока не добавлены в js/data.js.</div>';
-      return;
+    const chosen = Number(btn.getAttribute('data-option-index'));
+    const role = q.optionRoles && q.optionRoles[chosen];
+
+    if (role) {
+      state.quizRoleCounts = state.quizRoleCounts || {};
+      state.quizRoleCounts[role] =
+        (state.quizRoleCounts[role] || 0) + 1;
     }
 
-    if (state.quizIndex >= questions.length) {
-      renderQuizResult(container, questions.length);
-      return;
-    }
+    optionsWrap.querySelectorAll('.quiz-option').forEach((optBtn) => {
+      optBtn.disabled = true;
 
-    const q = questions[state.quizIndex];
-    const progressPct = Math.round(((state.quizIndex + 1) / questions.length) * 100);
-    const letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е'];
-
-    const optionsHtml = (q.options || [])
-      .map(
-        (opt, idx) => `
-          <button type="button" class="quiz-option" data-option-index="${idx}">
-            <span class="quiz-option__letter">${letters[idx] || idx + 1}</span>
-            <span>${escapeHtml(opt)}</span>
-          </button>
-        `
-      )
-      .join('');
-
-    container.innerHTML = `
-      <div class="quiz-progress">
-        <div class="quiz-progress__top">
-          <span>Вопрос ${state.quizIndex + 1} из ${questions.length}</span>
-          <span>Баллы: ${state.quizScore}</span>
-        </div>
-        <div class="quiz-progress__bar">
-          <div class="quiz-progress__fill" style="width: ${progressPct}%"></div>
-        </div>
-      </div>
-
-      <h3 class="quiz-question">${escapeHtml(q.question)}</h3>
-      <div class="quiz-options" id="quiz-options">${optionsHtml}</div>
-      <div id="quiz-feedback-slot"></div>
-      <div class="quiz-actions" id="quiz-actions" hidden>
-        <button type="button" class="btn btn--primary" id="quiz-next-btn">
-          ${state.quizIndex === questions.length - 1 ? 'Узнать результат' : 'Дальше'}
-        </button>
-      </div>
-    `;
-
-    state.quizAnswered = false;
-
-    const optionsWrap = document.getElementById('quiz-options');
-    optionsWrap?.addEventListener('click', (event) => {
-      if (state.quizAnswered) return;
-      const btn = event.target.closest('.quiz-option[data-option-index]');
-      if (!btn) return;
-
-      state.quizAnswered = true;
-      const chosen = parseInt(btn.getAttribute('data-option-index'), 10);
-      const isCorrect = chosen === q.correctIndex;
-      if (isCorrect) state.quizScore += 1;
-
-      optionsWrap.querySelectorAll('.quiz-option').forEach((optBtn) => {
-        optBtn.disabled = true;
-        const idx = parseInt(optBtn.getAttribute('data-option-index'), 10);
-        if (idx === q.correctIndex) {
-          optBtn.classList.add('is-correct');
-        } else if (idx === chosen && !isCorrect) {
-          optBtn.classList.add('is-wrong');
-        }
-      });
-
-      const feedbackSlot = document.getElementById('quiz-feedback-slot');
-      if (feedbackSlot) {
-        feedbackSlot.innerHTML = `
-          <div class="quiz-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}">
-            <p class="quiz-feedback__status">${isCorrect ? 'Точно в цель' : 'Мимо — но сейчас разберёмся'}</p>
-            <p class="quiz-feedback__text">${escapeHtml(q.explanation || '')}</p>
-          </div>
-        `;
+      if (Number(optBtn.getAttribute('data-option-index')) === chosen) {
+        optBtn.classList.add('is-correct');
       }
-
-      const actions = document.getElementById('quiz-actions');
-      if (actions) actions.hidden = false;
     });
 
-    document.getElementById('quiz-next-btn')?.addEventListener('click', () => {
-      state.quizIndex += 1;
-      renderQuizStep();
-    });
-  }
+    const feedbackSlot = document.getElementById('quiz-feedback-slot');
 
+    if (feedbackSlot) {
+      feedbackSlot.innerHTML = `
+        <div class="quiz-feedback is-correct">
+          <p class="quiz-feedback__status">Ваш выбор принят!</p>
+          <p class="quiz-feedback__text">${escapeHtml(q.explanation || '')}</p>
+        </div>
+      `;
+    }
+
+    const actions = document.getElementById('quiz-actions');
+    if (actions) actions.hidden = false;
+  });
+
+  document.getElementById('quiz-next-btn')?.addEventListener('click', () => {
+    state.quizIndex += 1;
+    renderQuizStep();
+  });
+}
+
+function renderQuizResult(container, total) {
+  
   function renderQuizResult(container, total) {
-    const results = (DATA.quiz && Array.isArray(DATA.quiz.results)) ? DATA.quiz.results : [];
-    const sorted = [...results].sort((a, b) => (b.minScore || 0) - (a.minScore || 0));
-    const matched = sorted.find((r) => state.quizScore >= (r.minScore || 0)) || {
-      title: 'Тест пройден!',
-      description: 'Спасибо за участие в интерактиве.'
-    };
+  const results = (DATA.quiz && Array.isArray(DATA.quiz.results))
+    ? DATA.quiz.results
+    : [];
 
-    container.innerHTML = `
-      <div class="quiz-result">
-        <div class="quiz-result__score">${state.quizScore} / ${total}</div>
-        <h3 class="quiz-result__title">${escapeHtml(matched.title)}</h3>
-        <p class="quiz-result__desc">${escapeHtml(matched.description)}</p>
-        <button type="button" class="btn btn--dark" id="quiz-restart-btn">Пройти ещё раз</button>
+  const counts = state.quizRoleCounts || {};
+
+  const matched = [...results].sort((a, b) => {
+    return (counts[b.id] || 0) - (counts[a.id] || 0);
+  })[0] || {
+    title: 'Театральный любитель',
+    description: 'Ваше театральное приключение только начинается!'
+  };
+
+  const roleCountsHtml = results
+    .map((result) => `
+      <div class="quiz-feedback__text">
+        ${escapeHtml(result.title)}: ${counts[result.id] || 0}
       </div>
-    `;
+    `)
+    .join('');
 
-    document.getElementById('quiz-restart-btn')?.addEventListener('click', () => {
-      state.quizIndex = 0;
-      state.quizScore = 0;
-      state.quizAnswered = false;
-      renderQuizStep();
-    });
-  }
+  container.innerHTML = `
+    <div class="quiz-result">
+      <h3 class="quiz-result__title">${escapeHtml(matched.title)}</h3>
+      <p class="quiz-result__desc">${escapeHtml(matched.description)}</p>
+      <div class="quiz-result__desc">
+        <p>Ваши ответы определили ваш тип зрителя.</p>
+      </div>
+      <button type="button" class="btn btn--dark" id="quiz-restart-btn">
+        Пройти ещё раз
+      </button>
+    </div>
+  `;
 
+  document.getElementById('quiz-restart-btn')?.addEventListener('click', () => {
+    state.quizIndex = 0;
+    state.quizScore = 0;
+    state.quizAnswered = false;
+    state.quizRoleCounts = {};
+    renderQuizStep();
+  });
+}
   /* ==========================================================================
      4. ВКЛАДКА «ДОП. МАТЕРИАЛЫ»
      ========================================================================== */
