@@ -144,7 +144,7 @@
      А. ВХОДНАЯ ПЛАШКА 18+
      ========================================================================== */
 
-  function initAgeGate() {
+  tAgeGate() {
     const cfg = DATA.ageGate || {};
     const modal = document.getElementById('age-gate');
     const stepMain = document.getElementById('age-gate-step-main');
@@ -859,7 +859,7 @@
      3. ВКЛАДКА «ИНТЕРАКТИВ» (КВИЗ)
      ========================================================================== */
 
-  function initQuizTab() {
+
     
 function initQuizTab() {
   const quiz = DATA.quiz || {};
