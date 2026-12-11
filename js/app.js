@@ -860,108 +860,144 @@
      ========================================================================== */
 
   function initQuizTab() {
-    const quiz = DATA.quiz || {};
-    const introEl = document.getElementById('quiz-intro');
+    
+function initQuizTab() {
+  const quiz = DATA.quiz || {};
+  const introEl = document.getElementById('quiz-intro');
 
-    if (introEl) {
-      introEl.innerHTML = `
-        ${quiz.kicker ? `<span class="section-kicker">${escapeHtml(quiz.kicker)}</span>` : ''}
-        <h2 class="section-intro__title">${escapeHtml(quiz.title || 'Интерактивный тест')}</h2>
-        ${quiz.lead ? `<p class="section-intro__lead">${escapeHtml(quiz.lead)}</p>` : ''}
-      `;
+  if (introEl) {
+    introEl.innerHTML = `
+      ${quiz.kicker ? `<span class="section-kicker">${escapeHtml(quiz.kicker)}</span>` : ''}
+      <h2 class="section-intro__title">${escapeHtml(quiz.title || 'Интерактивный тест')}</h2>
+      ${quiz.lead ? `<p class="section-intro__lead">${escapeHtml(quiz.lead)}</p>` : ''}
+    `;
+  }
+
+  state.quizIndex = 0;
+  state.quizRoleCounts = {};
+
+  function renderQuizStep() {
+    const container = document.getElementById('quiz-container');
+    if (!container) return;
+
+    const questions = Array.isArray(quiz.questions) ? quiz.questions : [];
+
+    if (state.quizIndex >= questions.length) {
+      renderQuizResult(container);
+      return;
     }
 
-function renderQuizStep() {
-if (state.quizAnswered) return;
+    const q = questions[state.quizIndex];
+    const letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е'];
+    const progress = Math.round(((state.quizIndex + 1) / questions.length) * 100);
 
-    const btn = event.target.closest('.quiz-option[data-option-index]');
-    if (!btn) return;
+    container.innerHTML = `
+      <div class="quiz-progress">
+        <div class="quiz-progress__top">
+          <span>Вопрос ${state.quizIndex + 1} из ${questions.length}</span>
+        </div>
+        <div class="quiz-progress__bar">
+          <div class="quiz-progress__fill" style="width:${progress}%"></div>
+        </div>
+      </div>
+      <h3 class="quiz-question">${escapeHtml(q.question)}</h3>
+      <div class="quiz-options" id="quiz-options">
+        ${(q.options || []).map((option, index) => `
+          <button type="button" class="quiz-option" data-option-index="${index}">
+            <span class="quiz-option__letter">${letters[index] || index + 1}</span>
+            <span>${escapeHtml(option)}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div id="quiz-feedback-slot"></div>
+      <div class="quiz-actions" id="quiz-actions" hidden>
+        <button type="button" class="btn btn--primary" id="quiz-next-btn">
+          ${state.quizIndex === questions.length - 1 ? 'Узнать результат' : 'Дальше'}
+        </button>
+      </div>
+    `;
 
-    state.quizAnswered = true;
+    state.quizAnswered = false;
 
-    const chosen = Number(btn.getAttribute('data-option-index'));
-    const role = q.optionRoles && q.optionRoles[chosen];
+    const optionsWrap = document.getElementById('quiz-options');
 
-    if (role) {
-      state.quizRoleCounts = state.quizRoleCounts || {};
-      state.quizRoleCounts[role] =
-        (state.quizRoleCounts[role] || 0) + 1;
-    }
+    optionsWrap?.addEventListener('click', (event) => {
+      if (state.quizAnswered) return;
 
-    optionsWrap.querySelectorAll('.quiz-option').forEach((optBtn) => {
-      optBtn.disabled = true;
+      const button = event.target.closest('.quiz-option[data-option-index]');
+      if (!button) return;
 
-      if (Number(optBtn.getAttribute('data-option-index')) === chosen) {
-        optBtn.classList.add('is-correct');
+      state.quizAnswered = true;
+
+      const chosen = Number(button.dataset.optionIndex);
+      const role = q.optionRoles && q.optionRoles[chosen];
+
+      if (role) {
+        state.quizRoleCounts[role] = (state.quizRoleCounts[role] || 0) + 1;
       }
+
+      optionsWrap.querySelectorAll('.quiz-option').forEach((option) => {
+        option.disabled = true;
+        if (option === button) option.classList.add('is-selected');
+      });
+
+      const feedback = document.getElementById('quiz-feedback-slot');
+      if (feedback) {
+        feedback.innerHTML = `
+          <div class="quiz-feedback">
+            <p class="quiz-feedback__status">Ваш выбор принят!</p>
+            <p class="quiz-feedback__text">${escapeHtml(q.explanation || '')}</p>
+          </div>
+        `;
+      }
+
+      const actions = document.getElementById('quiz-actions');
+      if (actions) actions.hidden = false;
     });
 
-    const feedbackSlot = document.getElementById('quiz-feedback-slot');
+    document.getElementById('quiz-next-btn')?.addEventListener('click', () => {
+      state.quizIndex += 1;
+      renderQuizStep();
+    });
+  }
 
-    if (feedbackSlot) {
-      feedbackSlot.innerHTML = `
-        <div class="quiz-feedback is-correct">
-          <p class="quiz-feedback__status">Ваш выбор принят!</p>
-          <p class="quiz-feedback__text">${escapeHtml(q.explanation || '')}</p>
-        </div>
-      `;
+  function renderQuizResult(container) {
+    const results = Array.isArray(quiz.results) ? quiz.results : [];
+    const counts = state.quizRoleCounts || {};
+
+    const highestScore = Math.max(0, ...results.map((result) => counts[result.id] || 0));
+    const winners = results.filter((result) => (counts[result.id] || 0) === highestScore);
+    const matched = winners.length
+      ? winners[Math.floor(Math.random() * winners.length)]
+      : null;
+
+    if (!matched) {
+      container.innerHTML = '<p>Не удалось определить результат. Проверьте список званий в data.js.</p>';
+      return;
     }
 
-    const actions = document.getElementById('quiz-actions');
-    if (actions) actions.hidden = false;
-  });
+    container.innerHTML = `
+      <div class="quiz-result">
+        <p class="section-kicker">Ваш результат</p>
+        <h3 class="quiz-result__title">${escapeHtml(matched.title)}</h3>
+        <p class="quiz-result__desc">${escapeHtml(matched.description)}</p>
+        <button type="button" class="btn btn--dark" id="quiz-restart-btn">
+          Пройти ещё раз
+        </button>
+      </div>
+    `;
 
-  document.getElementById('quiz-next-btn')?.addEventListener('click', () => {
-    state.quizIndex += 1;
-    renderQuizStep();
-  });
+    document.getElementById('quiz-restart-btn')?.addEventListener('click', () => {
+      state.quizIndex = 0;
+      state.quizRoleCounts = {};
+      state.quizAnswered = false;
+      renderQuizStep();
+    });
+  }
+
+  renderQuizStep();
 }
 
-function renderQuizResult(container, total) {
-  
-  function renderQuizResult(container, total) {
-  const results = (DATA.quiz && Array.isArray(DATA.quiz.results))
-    ? DATA.quiz.results
-    : [];
-
-  const counts = state.quizRoleCounts || {};
-
-  const matched = [...results].sort((a, b) => {
-    return (counts[b.id] || 0) - (counts[a.id] || 0);
-  })[0] || {
-    title: 'Театральный любитель',
-    description: 'Ваше театральное приключение только начинается!'
-  };
-
-  const roleCountsHtml = results
-    .map((result) => `
-      <div class="quiz-feedback__text">
-        ${escapeHtml(result.title)}: ${counts[result.id] || 0}
-      </div>
-    `)
-    .join('');
-
-  container.innerHTML = `
-    <div class="quiz-result">
-      <h3 class="quiz-result__title">${escapeHtml(matched.title)}</h3>
-      <p class="quiz-result__desc">${escapeHtml(matched.description)}</p>
-      <div class="quiz-result__desc">
-        <p>Ваши ответы определили ваш тип зрителя.</p>
-      </div>
-      <button type="button" class="btn btn--dark" id="quiz-restart-btn">
-        Пройти ещё раз
-      </button>
-    </div>
-  `;
-
-  document.getElementById('quiz-restart-btn')?.addEventListener('click', () => {
-    state.quizIndex = 0;
-    state.quizScore = 0;
-    state.quizAnswered = false;
-    state.quizRoleCounts = {};
-    renderQuizStep();
-  });
-}
   /* ==========================================================================
      4. ВКЛАДКА «ДОП. МАТЕРИАЛЫ»
      ========================================================================== */
