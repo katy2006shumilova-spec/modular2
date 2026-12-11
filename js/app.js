@@ -144,7 +144,7 @@
      А. ВХОДНАЯ ПЛАШКА 18+
      ========================================================================== */
 
-  tAgeGate() {
+  function initAgeGate() {
     const cfg = DATA.ageGate || {};
     const modal = document.getElementById('age-gate');
     const stepMain = document.getElementById('age-gate-step-main');
