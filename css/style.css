@@ -1105,6 +1105,12 @@ a {
   border-color: var(--error);
   color: #ffffff;
 }
+.quiz-option.is-selected {
+  background-color: #e8e0d2;
+  border-color: #8b7355;
+  color: #2b2723;
+  box-shadow: 0 0 0 2px rgba(139, 115, 85, 0.2);
+}
 
 .quiz-feedback {
   margin-top: 22px;
@@ -1439,6 +1445,7 @@ a {
     opacity: 1;
     transform: translate(-50%, 0);
   }
+
 }
 
 /* ==========================================================================
@@ -1515,4 +1522,5 @@ a {
   .materials-grid {
     grid-template-columns: 1fr;
   }
+   
 }
