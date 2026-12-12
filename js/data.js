@@ -246,7 +246,27 @@ transcript: [
     ],
   },
 ]
+ },
+      {
+        id: 'ep-5',
+        type: 'audio',
+        mediaSrc: './assets/media/part-5.mp3',
+        cover: './assets/images/podcast-5.jpg',
+        fallbackCover: 'https://cdn.theatreofnations.ru/media/uploads/Photo/36087074_PIU_2232.jpg',
+        speaker: 'Читают Варнина Стася, Ляленкова Алина, Шумилова Екатерина',
+        durationLabel: '9 минут',
+        durationDisplay: '9:27,
+        title: 'Зачем Герасим утопил Муму?',
+        description: 'Финал и абсурд',
+        transcript: [
+          {
+            timecode: '',
+            paragraphs: []
+          }
+        ]
       }
+    ]
+  },
     ]
   },
 
