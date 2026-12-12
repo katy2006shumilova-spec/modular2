@@ -1035,6 +1035,7 @@ a {
   font-size: clamp(21px, 2.8vw, 27px);
   line-height: 1.32;
   color: var(--text-dark);
+  white-space: pre-line;
 }
 
 .quiz-options {
