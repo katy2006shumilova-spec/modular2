@@ -1059,29 +1059,34 @@ function initQuizTab() {
       return;
     }
 
-    grid.innerHTML = filtered
+  grid.innerHTML = filtered
       .map(
         (item) => `
-          <a class="material-card" href="${escapeHtml(item.url || '#')}" target="_blank" rel="noopener noreferrer">
+          <div class="material-card">
             <div class="material-card__top">
               <span class="material-card__tag">${escapeHtml(item.type || 'Материал')}</span>
               <span class="material-card__source">${escapeHtml(item.source || '')}</span>
             </div>
             <h3 class="material-card__title">${escapeHtml(item.title || 'Без названия')}</h3>
             <p class="material-card__desc">${escapeHtml(item.description || '')}</p>
-            <span class="material-card__link">
-              Открыть материал
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="7" y1="17" x2="17" y2="7"></line>
-                <polyline points="7 7 17 7 17 17"></polyline>
-              </svg>
-            </span>
-          </a>
+            ${
+              item.type === 'Книга' || !item.url
+                ? ''
+                : `
+                  <a class="material-card__link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+                    Открыть материал
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="7" y1="17" x2="17" y2="7"></line>
+                      <polyline points="7 7 17 7 17 17"></polyline>
+                    </svg>
+                  </a>
+                `
+            }
+          </div>
         `
       )
       .join('');
   }
-
   /* ==========================================================================
      5. ВКЛАДКА «БИБЛИОГРАФИЯ»
      ========================================================================== */
