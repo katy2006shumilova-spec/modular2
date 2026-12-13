@@ -152,7 +152,7 @@
      А. ВХОДНАЯ ПЛАШКА 18+
      ========================================================================== */
 
-  function initAgeGate() {
+function initAgeGate() {
     const cfg = DATA.ageGate || {};
     const modal = document.getElementById('age-gate');
     const stepMain = document.getElementById('age-gate-step-main');
@@ -185,7 +185,6 @@
     }
 
     function acceptAndClose() {
-      storageSet(AGE_STORAGE_KEY, 'true');
       modal.classList.add('is-closing');
       document.body.classList.remove('is-locked');
       setTimeout(() => {
@@ -209,8 +208,7 @@
       });
     }
 
-    const isConfirmed = storageGet(AGE_STORAGE_KEY) === 'true';
-    if (cfg.enabled !== false && !isConfirmed) {
+    if (cfg.enabled !== false) {
       openGate();
     }
   }
