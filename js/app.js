@@ -74,6 +74,14 @@
       .replace(/'/g, '&#39;');
   }
 
+  function formatTranscriptParagraph(text) {
+    const safe = escapeHtml(text);
+    return safe.replace(
+      /^(Стася:|Алина:|Екатерина:?)/,
+      '<strong><em>$1</em></strong>'
+    );
+  }
+
   function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
     const total = Math.floor(seconds);
@@ -585,7 +593,7 @@
       return;
     }
 
-    bodyEl.innerHTML = ep.transcript
+   bodyEl.innerHTML = ep.transcript
       .map((block) => {
         const tcHtml = block.timecode
           ? `<button type="button" class="transcript-timecode" data-timecode="${escapeHtml(block.timecode)}" title="Перемотать к ${escapeHtml(block.timecode)}">${escapeHtml(block.timecode)}</button>`
@@ -598,7 +606,7 @@
           : '';
 
         const paragraphsHtml = Array.isArray(block.paragraphs)
-          ? block.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')
+          ? block.paragraphs.map((p) => `<p>${formatTranscriptParagraph(p)}</p>`).join('')
           : '';
 
         const quoteHtml = block.quote
